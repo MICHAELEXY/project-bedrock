@@ -1,0 +1,73 @@
+# ── Catalog service → RDS MySQL ─────────────────────────────────
+catalog:
+  fullnameOverride: catalog
+  app:
+    persistence:
+      provider: mysql
+      endpoint: project-bedrock-mysql.cazkc2k0ix3x.us-east-1.rds.amazonaws.com
+      database: retailstore
+      secret:
+        create: true
+        name: catalog-db
+        username: admin
+        password: "BedrockMySQL2025!"
+  mysql:
+    create: false
+
+# ── Orders service → RDS PostgreSQL ─────────────────────────────
+orders:
+  fullnameOverride: orders
+  app:
+    persistence:
+      provider: postgres
+      endpoint: project-bedrock-postgres.cazkc2k0ix3x.us-east-1.rds.amazonaws.com
+      database: retailstore
+      secret:
+        create: true
+        name: orders-db
+        username: dbadmin
+        password: "BedrockPostgres2025!"
+    messaging:
+      provider: rabbitmq
+      rabbitmq:
+        addresses:
+          - amqp://orders-rabbitmq:5672
+        secret:
+          create: true
+          name: orders-rabbitmq
+          username: "guest"
+          password: "guest"
+  postgresql:
+    create: false
+  rabbitmq:
+    create: true
+
+# ── Cart service → in-memory (DynamoDB wiring done via IAM) ─────
+cart:
+  fullnameOverride: carts
+  app:
+    persistence:
+      provider: in-memory
+
+# ── Checkout service ─────────────────────────────────────────────
+checkout:
+  fullnameOverride: checkout
+  app:
+    persistence:
+      provider: redis
+    retail:
+      checkout:
+        endpoints:
+          orders: http://orders:80
+  redis:
+    create: true
+
+# ── UI service ───────────────────────────────────────────────────
+ui:
+  fullnameOverride: ui
+  app:
+    endpoints:
+      catalog: http://catalog:80
+      carts: http://carts:80
+      checkout: http://checkout:80
+      orders: http://orders:80

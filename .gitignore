@@ -1,0 +1,17 @@
+# Terraform working files - never commit these
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfvars
+crash.log
+
+# Secrets
+*.pem
+*.key
+
+# OS
+.DS_Store
+
+iam_policy.json
+iam_policy_new.json
